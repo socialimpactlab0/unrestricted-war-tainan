@@ -914,14 +914,16 @@
     }
 
     .venue-intro {
-      margin: 0 0 24px;
-      padding: 16px 18px;
-      border-left: 3px solid #c0975b;
-      border-radius: 6px;
-      background: rgba(192,151,91,.09);
-      color: rgba(244,239,231,.88);
+      margin: 0 0 30px;
+      padding: clamp(18px, 3vw, 28px);
+      border: 1px solid rgba(232,190,111,.8);
+      border-left: 5px solid #e8be6f;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(192,151,91,.23), rgba(192,151,91,.10));
+      color: #f4efe7;
     }
-    .venue-intro h4 { margin: 0 0 8px; font-size: 19px; color: #e8be6f; line-height: 1.5; }
+    .venue-intro h4 { margin: 0 0 12px; font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; color: #f4d18e; line-height: 1.45; }
+    .venue-intro .venue-feature { display: block; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(232,190,111,.35); color: #f4d18e; font-size: clamp(18px, 2vw, 22px); font-weight: 700; line-height: 1.5; }
     .venue-intro p { margin: 0 0 8px; font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
     .venue-intro p:last-child { margin-bottom: 0; }
 
@@ -1822,14 +1824,14 @@
             <div class="theatre-address">臺南市安平區國平南路98號</div>
 
             <aside class="venue-intro" aria-label="關於本次放映場地">
-              <h4>一場不一樣的電影時光</h4>
-              <p>遠奏曲是位於台南安平、設有視聽空間的住宅社區。本次為公益電影特映，安排完整電影放映及映後座談，讓大家在觀影後有機會交流感受、分享不同觀點。</p>
-              <p>邀請您與家人、朋友一起度過一個值得深思的午後。</p>
+              <h4>為什麼這次在遠奏曲放映？</h4>
+              <strong class="venue-feature">完整電影放映 ＋ 映後座談</strong>
+              <p>安平遠奏曲社區設有視聽空間。本次是特別安排的公益電影特映，不只是講座，而是欣賞完整電影後，再與大家交流觀影感受與想法。</p>
             </aside>
 
             <div class="info-list">
               <div><b>日期</b><span>2026年12月12日（六）</span></div>
-              <div><b>地點</b><span>遠奏曲</span></div>
+              <div><b>地點</b><span>安平遠奏曲｜公益電影特映及座談</span></div>
               <div><b>地址</b><span>臺南市安平區國平南路98號</span></div>
               <div><b>時間</b><span>下午 1:30 入場｜2:00–5:00 放映及座談</span></div>
               <div><b>費用</b><span>免費參加・名額有限</span></div>
