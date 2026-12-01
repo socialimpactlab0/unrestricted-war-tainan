@@ -18,12 +18,12 @@ const CONFIG = {
   sheetName: '1212訂票資料',
   unitPrice: 0,
   maxTicketsPerOrder: 2,
-  eventName: '《超限戰》2026/12/12台南公益放映及座談',
+  eventName: '《超限戰》2027/01/10台南公益放映及座談',
   venue: '遠奏曲',
   address: '臺南市安平區國平南路98號',
   contactPerson: '陳小姐',
   contactPhone: '0930-885-835',
-  confirmationDeadline: '2026-12-11 20:00（台灣時間）'
+  confirmationDeadline: '2027-01-09 20:00（台灣時間）'
 };
 
 const HEADERS = [
