@@ -1040,8 +1040,38 @@
       gap: 20px 22px;
     }
 
-    .form-field { display: grid; gap: 8px; }
+    .form-field { display: grid; min-width: 0; gap: 8px; }
     .form-field.full { grid-column: 1 / -1; }
+
+    .registration-intro h4 { margin: 0; font-size: 22px; }
+    .registration-intro p { margin: 4px 0 0; color: var(--soft); }
+
+    .participant {
+      min-width: 0;
+      margin: 0;
+      border: 1px solid rgba(192,151,91,.5);
+      border-radius: 12px;
+      padding: 16px clamp(14px, 2vw, 22px) 20px;
+    }
+
+    .participant legend {
+      padding: 0 7px;
+      color: #e8be6f;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .participant-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px 20px;
+    }
+
+    .booking-form input:not([type="checkbox"]), .booking-form select {
+      min-width: 0;
+      border-radius: 8px;
+      scroll-margin-block: 90px 120px;
+    }
 
     label {
       color: rgba(244,239,231,.92);
@@ -1105,6 +1135,7 @@
     }
 
     .agree-row input {
+      flex-shrink: 0;
       width: 18px;
       min-height: 18px;
       height: 18px;
@@ -1305,6 +1336,7 @@
       .highlight-grid,
       .booking-head,
       .form-grid,
+      .participant-fields,
       .feedback-grid {
         grid-template-columns: 1fr;
       }
@@ -1981,26 +2013,55 @@
             <p>感謝您的理解與配合，讓每一個座位都能被珍惜。</p>
           </aside>
           <form id="bookingForm" class="booking-form">
+            <div class="registration-intro">
+              <h4>線上報名</h4>
+              <p id="participantHelp">每次可報名 1–2 位。請填寫每位參加者的姓名與聯絡電話，職業可留白。</p>
+            </div>
+            <div class="form-field">
+              <label for="ticketQty">參加人數 <span class="required">*</span></label>
+              <select id="ticketQty" name="ticketQty" aria-describedby="participantHelp" aria-controls="participant2" required>
+                <option value="1">1 位</option>
+                <option value="2">2 位</option>
+              </select>
+            </div>
+
+            <fieldset class="participant">
+              <legend>第 1 位參加者</legend>
+              <div class="participant-fields">
+                <div class="form-field">
+                  <label for="name">姓名 <span class="required">*</span></label>
+                  <input id="name" name="name" type="text" autocomplete="section-first name" required />
+                </div>
+                <div class="form-field">
+                  <label for="phone">聯絡電話 <span class="required">*</span></label>
+                  <input id="phone" name="phone" type="tel" autocomplete="section-first tel" required />
+                </div>
+                <div class="form-field">
+                  <label for="occupation">職業（選填）</label>
+                  <input id="occupation" name="occupation" type="text" autocomplete="section-first organization-title" />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset id="participant2" class="participant" hidden disabled>
+              <legend>第 2 位參加者</legend>
+              <div class="participant-fields">
+                <div class="form-field">
+                  <label for="name2">姓名 <span class="required">*</span></label>
+                  <input id="name2" name="name2" type="text" autocomplete="section-second name" required />
+                </div>
+                <div class="form-field">
+                  <label for="phone2">聯絡電話 <span class="required">*</span></label>
+                  <input id="phone2" name="phone2" type="tel" autocomplete="section-second tel" required />
+                </div>
+                <div class="form-field">
+                  <label for="occupation2">職業（選填）</label>
+                  <input id="occupation2" name="occupation2" type="text" autocomplete="section-second organization-title" />
+                </div>
+              </div>
+            </fieldset>
+
             <div class="form-grid">
-              <div class="form-field">
-                <label for="name">報名人姓名 <span class="required">*</span></label>
-                <input id="name" name="name" type="text" autocomplete="name" required />
-              </div>
-
-              <div class="form-field">
-                <label for="phone">聯絡電話 <span class="required">*</span></label>
-                <input id="phone" name="phone" type="tel" autocomplete="tel" required />
-                <div class="field-help">活動前將以簡訊或電話確認出席，請務必填寫可聯繫的電話。</div>
-              </div>
-
-              <div class="form-field">
-                <label for="ticketQty">座位數（每人最多 2 位）<span class="required">*</span></label>
-                <select id="ticketQty" name="ticketQty" required>
-                  <option value="1">1 位</option>
-                  <option value="2">2 位</option>
-                </select>
-              </div>
-
               <div class="form-field">
                 <label for="contact">LINE 或 Email（選填）</label>
                 <input id="contact" name="contact" type="text" placeholder="方便傳送活動提醒，也可留白" />
@@ -2020,8 +2081,8 @@
                 </select>
               </div>
 
-              <div class="form-field">
-                <label for="note">備註</label>
+              <div class="form-field full">
+                <label for="note">備註（選填）</label>
                 <input id="note" name="note" type="text" placeholder="可填寫方便聯絡時間或其他需求" />
               </div>
 
@@ -2034,15 +2095,16 @@
               <div class="form-field full">
                 <label class="agree-row">
                   <input id="agree" name="agree" type="checkbox" required />
-                  <span>我同意主辦單位為報名與活動聯絡目的使用上述資料。</span>
+                  <span>我同意主辦單位使用以上資料辦理報名與活動聯繫。如代他人報名，我已取得對方同意。</span>
                 </label>
+                <a class="field-help" href="privacy.html" target="_blank" rel="noopener">查看隱私權政策 ↗</a>
               </div>
             </div>
 
             <input type="hidden" name="unitPrice" value="0" />
             <input type="hidden" id="totalAmountInput" name="totalAmount" value="0" />
 
-            <div id="bookingMessage" class="booking-message"></div>
+            <div id="bookingMessage" class="booking-message" role="status"></div>
 
             <div class="submit-row">
               <button id="submitBtn" class="btn white" type="submit">送出預約登記 →</button>
@@ -2203,6 +2265,7 @@
     });
 
     const ticketQty = document.getElementById("ticketQty");
+    const participant2 = document.getElementById("participant2");
     const ticketCountText = document.getElementById("ticketCountText");
     const totalAmountInput = document.getElementById("totalAmountInput");
     const bookingForm = document.getElementById("bookingForm");
@@ -2229,7 +2292,8 @@
       logTrafficEvent("click_booking");
     });
 
-    bookingForm.addEventListener("input", function() {
+    bookingForm.addEventListener("input", function(event) {
+      if (event.target instanceof HTMLInputElement) event.target.setCustomValidity("");
       if (hasTrackedRegistrationStart) return;
       hasTrackedRegistrationStart = true;
 
@@ -2240,11 +2304,12 @@
       logTrafficEvent("form_start");
     });
 
-    function updateTotal() {
+    function updateParticipants() {
       const qty = Number(ticketQty.value || 1);
-      const total = 0;
+      participant2.hidden = qty !== 2;
+      participant2.disabled = qty !== 2;
       ticketCountText.textContent = String(qty);
-      totalAmountInput.value = String(total);
+      totalAmountInput.value = "0";
     }
 
     function showMessage(type, text) {
@@ -2252,8 +2317,17 @@
       bookingMessage.textContent = text;
     }
 
-    ticketQty.addEventListener("change", updateTotal);
-    updateTotal();
+    ticketQty.addEventListener("change", updateParticipants);
+    window.addEventListener("pageshow", updateParticipants);
+    updateParticipants();
+
+    function validateParticipant(suffix) {
+      const name = document.getElementById("name" + suffix);
+      const phone = document.getElementById("phone" + suffix);
+      name.setCustomValidity(name.value.trim() ? "" : "請填寫姓名");
+      phone.setCustomValidity(phone.value.replace(/\D/g, "").length >= 8 ? "" : "請填寫至少 8 碼的聯絡電話");
+      return name.reportValidity() && phone.reportValidity();
+    }
 
     bookingForm.addEventListener("submit", async function(event) {
       event.preventDefault();
@@ -2263,10 +2337,13 @@
         return;
       }
 
+      if (!validateParticipant("") || (ticketQty.value === "2" && !validateParticipant("2"))) return;
+
       const formData = new FormData(bookingForm);
       const payload = {
         name: formData.get("name").trim(),
         phone: formData.get("phone").trim(),
+        occupation: formData.get("occupation").trim(),
         ticketQty: Number(formData.get("ticketQty")),
         unitPrice: 0,
         totalAmount: Number(formData.get("totalAmount")),
@@ -2278,18 +2355,19 @@
         confirmPolicy: formData.get("confirmPolicy") === "yes"
       };
 
+      if (payload.ticketQty === 2) {
+        payload.name2 = formData.get("name2").trim();
+        payload.phone2 = formData.get("phone2").trim();
+        payload.occupation2 = formData.get("occupation2").trim();
+      }
+
       if (!payload.confirmPolicy) {
         showMessage("error", "請先勾選報名確認須知。");
         return;
       }
 
-      if (!payload.name || !payload.phone) {
-        showMessage("error", "請確認報名人姓名及聯絡電話都已填寫。");
-        return;
-      }
-
-      if (payload.ticketQty < 1 || payload.ticketQty > 2) {
-        showMessage("error", "座位數最多 2 位，請重新選擇。");
+      if (![1, 2].includes(payload.ticketQty)) {
+        showMessage("error", "請選擇 1 或 2 位參加者。");
         return;
       }
 
@@ -2313,7 +2391,7 @@
           throw new Error(result.message || "送出失敗");
         }
 
-        showMessage("success", "預約登記已完成｜待確認出席。預約編號：" + result.bookingId + "。這不是正式報名成功通知。請留意活動前簡訊或電話，並於1月9日（六）晚上8點前確認出席；逾期登記者請先洽陳小姐 0930-885-835 確認。");
+        showMessage("success", "已登記 " + payload.ticketQty + " 位，待確認出席。預約編號：" + result.bookingId + "。請留意活動前簡訊或電話，並於1月9日（六）晚上8點前確認出席，才算正式報名成功。逾期登記者請先洽陳小姐 0930-885-835 確認。");
 
         if (typeof window.fbq === "function") {
           window.fbq("track", "CompleteRegistration", {
@@ -2329,7 +2407,8 @@
         logTrafficEvent("registration_success");
         bookingForm.reset();
         hasTrackedRegistrationStart = false;
-        updateTotal();
+        updateParticipants();
+        bookingMessage.scrollIntoView({ block: "center" });
       } catch (error) {
         showMessage("error", "送出失敗，請稍後再試，或洽陳小姐 0930-885-835。");
       } finally {

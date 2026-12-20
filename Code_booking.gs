@@ -44,7 +44,11 @@ const HEADERS = [
   '地址',
   '頁面網址',
   'User Agent',
-  '處理備註'
+  '處理備註',
+  '第1位職業',
+  '第2位姓名',
+  '第2位聯絡電話',
+  '第2位職業'
 ];
 
 /**
@@ -61,6 +65,10 @@ function setup() {
 
   if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+  } else {
+    // 舊表 A:R 保持原位，只補上 S:V 的參加者欄位。
+    const addedHeaders = sheet.getRange(1, 19, 1, 4);
+    if (addedHeaders.isBlank()) addedHeaders.setValues([HEADERS.slice(18)]);
   }
 
   const headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
@@ -81,6 +89,7 @@ function setup() {
   sheet.setColumnWidth(8, 180); // LINE 或 Email
   sheet.setColumnWidth(10, 240); // 備註
   sheet.setColumnWidth(18, 240); // 處理備註
+  sheet.setColumnWidths(19, 4, 150); // 第1位職業及第2位資料
 
   // 狀態欄預設格式
   const statusRule = SpreadsheetApp.newDataValidation()
@@ -107,6 +116,7 @@ function doGet(e) {
     ok: true,
     message: '《超限戰》兩階段報名 API 正常運作',
     registrationMode: 'pending_confirmation',
+    participantDetails: true,
     confirmationDeadline: CONFIG.confirmationDeadline,
     eventName: CONFIG.eventName,
     venue: CONFIG.venue,
@@ -136,7 +146,7 @@ function doPost(e) {
       now,
       bookingId,
       cleaned.name,
-      cleaned.phone,
+      "'" + cleaned.phone,
       cleaned.ticketQty,
       CONFIG.unitPrice,
       cleaned.totalAmount,
@@ -150,10 +160,17 @@ function doPost(e) {
       CONFIG.address,
       cleaned.pageUrl,
       cleaned.userAgent,
-      '已勾選兩階段報名確認須知；待主辦單位確認出席'
+      '已勾選兩階段報名確認須知；待主辦單位確認出席',
+      cleaned.occupation,
+      cleaned.name2,
+      cleaned.phone2 ? "'" + cleaned.phone2 : '',
+      cleaned.occupation2
     ];
 
-    sheet.appendRow(row);
+    // 電話以文字保存開頭的 0，其他欄位也避免把輸入內容當成公式。
+    sheet.appendRow(row.map(value =>
+      typeof value === 'string' && value.startsWith('=') ? "'" + value : value
+    ));
 
     return jsonOutput({
       ok: true,
@@ -192,8 +209,6 @@ function parseRequestBody(e) {
  * 檢查與整理資料。
  */
 function validateAndNormalize(data) {
-  const name = String(data.name || '').trim();
-  const phone = String(data.phone || '').trim();
   const contact = String(data.contact || '').trim();
   const source = String(data.source || '').trim();
   const note = String(data.note || '').trim();
@@ -205,23 +220,33 @@ function validateAndNormalize(data) {
   const totalAmount = ticketQty * unitPrice;
 
   if (data.confirmPolicy !== true) throw new Error('請先閱讀並勾選報名確認須知');
-  if (!name) throw new Error('請填寫報名人姓名');
-  if (!phone) throw new Error('請填寫聯絡電話');
   if (!source) throw new Error('請選擇訊息來源');
 
   if (!Number.isInteger(ticketQty) || ticketQty < 1 || ticketQty > CONFIG.maxTicketsPerOrder) {
-    throw new Error('票數需為 1 到 ' + CONFIG.maxTicketsPerOrder + ' 張');
+    throw new Error('參加人數需為 1 到 ' + CONFIG.maxTicketsPerOrder + ' 位');
   }
 
-  // 簡單電話檢查：保留彈性，不過度限制格式。
-  const phoneDigits = phone.replace(/\D/g, '');
-  if (phoneDigits.length < 8) {
-    throw new Error('聯絡電話格式可能不正確');
+  function participant(number) {
+    const suffix = number === 1 ? '' : String(number);
+    const name = String(data['name' + suffix] || '').trim();
+    const phone = String(data['phone' + suffix] || '').trim();
+    const occupation = String(data['occupation' + suffix] || '').trim();
+    if (!name) throw new Error('請填寫第' + number + '位參加者的姓名');
+    if (phone.replace(/\D/g, '').length < 8) {
+      throw new Error('請確認第' + number + '位參加者的聯絡電話');
+    }
+    return { name, phone, occupation };
   }
 
+  const first = participant(1);
+  const second = ticketQty === 2 ? participant(2) : null;
   return {
-    name,
-    phone,
+    name: first.name,
+    phone: first.phone,
+    occupation: first.occupation,
+    name2: second ? second.name : '',
+    phone2: second ? second.phone : '',
+    occupation2: second ? second.occupation : '',
     ticketQty,
     totalAmount,
     contact,
