@@ -2212,6 +2212,12 @@
       const urlParams = new URLSearchParams(window.location.search);
       let source = urlParams.get("utm_source") || urlParams.get("src") || "";
 
+      // 舊版 FB 廣告有時將完整落地頁網址一起編入 utm_source 的參數名稱。
+      if (!source && urlParams.get("utm_medium") === "paid_social") {
+        const embeddedKey = window.location.origin + window.location.pathname + "?utm_source";
+        if (urlParams.get(embeddedKey) === "facebook") source = "facebook";
+      }
+
       if (!source && document.referrer) {
         try {
           source = new URL(document.referrer).hostname;
