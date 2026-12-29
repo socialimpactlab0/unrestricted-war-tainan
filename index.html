@@ -2367,11 +2367,13 @@
     });
 
 
-    // 唯一開關在 registration.json。讀取失敗時維持截止。
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyfYpIGoijpz92IGPoZHXSrqplfahm8iYJq673lrBoQp8wycXaST6nzc_JgtGhxVvfd/exec";
+    // 讀取試算表「報名開關」B2。讀取失敗時維持截止。
     async function registrationOpen() {
       try {
-        const response = await fetch('./registration.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-        return response.ok && (await response.json()).REGISTRATION_OPEN === true;
+        const response = await fetch(GAS_WEBAPP_URL + '?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+        const status = await response.json();
+        return response.ok && status.ok === true && status.registrationOpen === true;
       } catch { return false; }
     }
 
@@ -2385,7 +2387,7 @@
         stop.remove();
         template.replaceWith(template.content.cloneNode(true));
       }
-    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyfYpIGoijpz92IGPoZHXSrqplfahm8iYJq673lrBoQp8wycXaST6nzc_JgtGhxVvfd/exec";
+
     const ticketQty = document.getElementById("ticketQty");
     const participant2 = document.getElementById("participant2");
     const ticketCountText = document.getElementById("ticketCountText");
