@@ -111,8 +111,19 @@ function setup() {
 /**
  * 測試 Web App 是否正常。
  */
+// 與官網共用 registration.json。更新後須在原部署發布新版本。
+function registrationOpen_() {
+  const url = 'https://socialimpactlab0.github.io/unrestricted-war-tainan/registration.json?t=' + Date.now();
+  const response = UrlFetchApp.fetch(url, {muteHttpExceptions: true});
+  if (response.getResponseCode() !== 200) throw new Error('暫時無法確認報名狀態，請稍後再試。');
+  return JSON.parse(response.getContentText()).REGISTRATION_OPEN === true;
+}
+
 function doGet(e) {
+  let open = false;
+  try { open = registrationOpen_(); } catch (err) { return jsonOutput({ok:false, registrationOpen:false}); }
   return jsonOutput({
+    registrationOpen: open,
     ok: true,
     message: '《超限戰》兩階段報名 API 正常運作',
     registrationMode: 'pending_confirmation',
@@ -129,6 +140,7 @@ function doGet(e) {
  */
 function doPost(e) {
   try {
+    if (!registrationOpen_()) return jsonOutput({ok:false, message:'本場報名已截止，恕不再接受新報名。'});
     const data = parseRequestBody(e);
     const cleaned = validateAndNormalize(data);
     const bookingId = createBookingId();
