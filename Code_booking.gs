@@ -111,12 +111,10 @@ function setup() {
 /**
  * 測試 Web App 是否正常。
  */
-// 與官網共用 registration.json。更新後須在原部署發布新版本。
+// 官網透過 doGet 讀取試算表「報名開關」B2。更新後須在原部署發布新版本。
 function registrationOpen_() {
-  const url = 'https://socialimpactlab0.github.io/unrestricted-war-tainan/registration.json?t=' + Date.now();
-  const response = UrlFetchApp.fetch(url, {muteHttpExceptions: true});
-  if (response.getResponseCode() !== 200) throw new Error('暫時無法確認報名狀態，請稍後再試。');
-  return JSON.parse(response.getContentText()).REGISTRATION_OPEN === true;
+  const sheet = SpreadsheetApp.openById(CONFIG.spreadsheetId).getSheetByName('報名開關');
+  return !!sheet && sheet.getRange('B2').getValue() === true;
 }
 
 function doGet(e) {
